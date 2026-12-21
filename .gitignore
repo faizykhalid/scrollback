@@ -1,0 +1,26 @@
+# build output
+backend/target/
+backend/src/main/resources/static/
+web/node_modules/
+web/dist/
+
+# local data: never commit saved content, transcripts or the database
+backend/data/
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# python
+__pycache__/
+.venv/
+*.pyc
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# secrets
+.env
+*.pem

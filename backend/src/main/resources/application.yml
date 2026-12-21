@@ -1,0 +1,59 @@
+server:
+  # Loopback by default. Expose it to your phone with `tailscale serve`, not by opening the port.
+  address: 127.0.0.1
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:sqlite:./data/scrollback.db?journal_mode=WAL
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1
+  sql:
+    init:
+      mode: always
+  task:
+    execution:
+      pool:
+        # One job at a time so Whisper and the LLM never fight over 8 GB of VRAM.
+        core-size: 1
+        max-size: 1
+  ai:
+    ollama:
+      base-url: http://127.0.0.1:11434
+      chat:
+        model: qwen2.5:7b-instruct
+        temperature: 0.2
+        # The default window is too small for a long transcript and would silently cut it.
+        num-ctx: 8192
+        # Unload the model after each job so Whisper has the VRAM for the next one.
+        keep-alive: 0s
+
+springdoc:
+  # Kept under /api so the PWA's service worker never intercepts these pages.
+  api-docs:
+    path: /api/openapi
+  swagger-ui:
+    path: /api/docs
+
+scrollback:
+  sidecar-url: http://127.0.0.1:8001
+  # Only these hosts may be submitted. Everything else is rejected before any fetch happens.
+  allowed-hosts:
+    - instagram.com
+    - www.instagram.com
+    - facebook.com
+    - www.facebook.com
+    - m.facebook.com
+    - fb.watch
+  categories:
+    - Food and recipes
+    - Fitness and health
+    - Travel and places
+    - Learning and how-to
+    - Tech and tools
+    - Money and business
+    - Home and DIY
+    - Shopping and products
+    - Ideas and inspiration
+    - Other

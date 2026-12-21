@@ -68,14 +68,13 @@ jobs:
       - name: Build the web app into the backend
         working-directory: web
         run: npm ci && npm run build
+      - run: pip install -r ml-sidecar/requirements.txt
       - name: Start the sidecar
         working-directory: ml-sidecar
         env:
           # A dead proxy guarantees CI never contacts Instagram or Facebook.
           HTTPS_PROXY: http://127.0.0.1:9
-        run: |
-          pip install -r requirements.txt
-          uvicorn main:app --host 127.0.0.1 --port 8001 > sidecar.log 2>&1 &
+        run: uvicorn main:app --host 127.0.0.1 --port 8001 > sidecar.log 2>&1 &
       - name: Start the backend
         working-directory: backend
         run: |

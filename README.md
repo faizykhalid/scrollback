@@ -25,30 +25,10 @@ See [docs/PRIVACY.md](docs/PRIVACY.md) and [docs/ARCHITECTURE.md](docs/ARCHITECT
 | `ml-sidecar/` | Python FastAPI. yt-dlp, faster-whisper (OCR is a TODO) |
 | `web/` | React + Vite PWA with an OS share target. Built output is served by the backend |
 
-## Run it (Ubuntu, NVIDIA GPU, Ollama)
+## Try it
 
-Run each step from the repo root. Steps 2 and 4 keep running, so give them their own terminals.
-
-```bash
-# 1. model
-ollama pull qwen2.5:7b-instruct
-
-# 2. sidecar
-cd ml-sidecar
-python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
-# optional: use your own logged-in browser session for yt-dlp
-# export SCROLLBACK_COOKIES_FROM_BROWSER=firefox
-uvicorn main:app --host 127.0.0.1 --port 8001
-
-# 3. web (builds into backend/src/main/resources/static)
-cd web && npm install && npm run build
-
-# 4. backend
-cd backend && mvn spring-boot:run
-```
-
-Open http://127.0.0.1:8080, paste an Instagram or Facebook link, and wait for the note.
+Follow [docs/SETUP.md](docs/SETUP.md) for requirements, install, start, settings and
+troubleshooting. Once it runs, open http://127.0.0.1:8080 and paste an Instagram or Facebook link.
 
 API docs (Swagger UI and raw OpenAPI):
 

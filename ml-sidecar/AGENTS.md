@@ -26,5 +26,5 @@ FastAPI generates them: Swagger UI at `/docs`, raw OpenAPI at `/openapi.json`. E
 
 ## Checks
 
-`python3 -I -m py_compile main.py` for syntax. Add `pytest` tests for any pure function you
-extract (for example timestamp formatting).
+`python -m unittest` runs `test_main.py`. Downloads and Whisper are mocked, so it needs no network or
+GPU. Never write a test that contacts Instagram or Facebook.

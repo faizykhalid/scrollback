@@ -101,7 +101,10 @@ Rule of thumb: Java decides, Python extracts, React displays.
 cd backend && mvn test                      # backend unit tests
 cd backend && mvn spring-boot:run           # API on 127.0.0.1:8080
 cd ml-sidecar && uvicorn main:app --host 127.0.0.1 --port 8001
-cd web && npm install && npm run build      # type-checks, builds into backend static/
+cd ml-sidecar && python -m unittest         # sidecar unit tests
+cd web && npm ci && npm test                # web unit tests
+cd web && npm run build                     # type-checks, builds into backend static/
+./scripts/smoke-test.sh                     # checks all running services together
 ```
 
 ## How to add a feature

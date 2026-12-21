@@ -33,4 +33,6 @@ One entry per change: what, why, and what to study. Newest at the bottom. Keep e
 - What: the sidecar's generated docs now describe its fields and errors, and GitHub Actions checks
   all three modules on every push.
 - Why: the sidecar contract is what the backend depends on, and CI catches what one machine misses.
-- Study: Pydantic models as API schema, GitHub Actions jobs and steps
+- Tests use what each language ships with (`unittest`, Node's test runner), so there is no new
+  dependency. A smoke test then checks the three services running together.
+- Study: Pydantic models as API schema, mocking, GitHub Actions jobs, unit tests vs smoke tests

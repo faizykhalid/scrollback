@@ -33,8 +33,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt
-      - name: Load the app and generate its OpenAPI document
-        run: python -c "import main; main.app.openapi()"
+      - run: python -m unittest
 
   web:
     runs-on: ubuntu-latest
@@ -47,4 +46,62 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - run: npm test
       - run: npm run build
+
+  run-together:
+    needs: [backend, sidecar, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build the web app into the backend
+        working-directory: web
+        run: npm ci && npm run build
+      - name: Start the sidecar
+        working-directory: ml-sidecar
+        env:
+          # A dead proxy guarantees CI never contacts Instagram or Facebook.
+          HTTPS_PROXY: http://127.0.0.1:9
+        run: |
+          pip install -r requirements.txt
+          uvicorn main:app --host 127.0.0.1 --port 8001 > sidecar.log 2>&1 &
+      - name: Start the backend
+        working-directory: backend
+        run: |
+          mvn -B -q package -DskipTests
+          java -jar target/scrollback-backend-*.jar > backend.log 2>&1 &
+      - name: Wait for both services
+        run: |
+          for url in http://127.0.0.1:8001/health http://127.0.0.1:8080/api/items; do
+            curl --silent --show-error --fail --output /dev/null \
+              --retry 30 --retry-delay 2 --retry-all-errors "$url"
+          done
+      - run: ./scripts/smoke-test.sh
+      - name: A blocked download travels through all services as a failed item
+        run: |
+          curl --silent --fail --header 'Content-Type: application/json' \
+            --data '{"url":"https://www.instagram.com/reel/ci-test/"}' \
+            http://127.0.0.1:8080/api/links
+          for attempt in $(seq 30); do
+            items=$(curl --silent http://127.0.0.1:8080/api/items)
+            if jq --exit-status '.[0] | .status == "FAILED" and (.error | contains("fetch failed"))' <<< "$items"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "$items"
+          exit 1
+      - name: Show service logs
+        if: failure()
+        run: tail -n 100 ml-sidecar/sidecar.log backend/backend.log

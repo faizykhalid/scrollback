@@ -15,4 +15,4 @@ React 19, Vite, TypeScript, installable PWA. Root rules and KPIs apply.
 
 ## Checks
 
-`npm run build` type-checks and builds. Keep it passing with zero warnings you introduced.
+`npm test` runs Node's built-in test runner on `src/*.test.ts`. `npm run build` type-checks and builds. Keep it passing with zero warnings you introduced.

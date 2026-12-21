@@ -24,4 +24,4 @@ Spring Boot 4, Java 21, SQLite, Spring AI, springdoc. Root `AGENTS.md` rules and
 ## Testing
 
 Pure logic (`UrlPolicy`, `VisibilityGate`, `NoteRenderer`) gets plain JUnit tests with no Spring
-context. Run `mvn test`. Add a test whenever you touch a gate or a parser.
+context. `ApplicationStartsTest` is the one test that boots the app. Run `mvn test`. Add a test whenever you touch a gate or a parser.

@@ -27,3 +27,10 @@ One entry per change: what, why, and what to study. Newest at the bottom. Keep e
   - Code-first OpenAPI: `@Operation`, `@ApiResponse`
   - React effect dependencies (`App.tsx`)
   - Recovering an in-memory queue from the database (`SubmissionService`)
+
+## Sidecar API docs and CI
+
+- What: the sidecar's generated docs now describe its fields and errors, and GitHub Actions checks
+  all three modules on every push.
+- Why: the sidecar contract is what the backend depends on, and CI catches what one machine misses.
+- Study: Pydantic models as API schema, GitHub Actions jobs and steps

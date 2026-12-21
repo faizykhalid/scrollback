@@ -19,6 +19,11 @@ Python FastAPI that does only what Java can't: yt-dlp, Whisper, OCR. Root rules 
 `[mm:ss] text`. Changing this shape means changing `SidecarClient.ExtractResult` in the same
 commit.
 
+## API docs
+
+FastAPI generates them: Swagger UI at `/docs`, raw OpenAPI at `/openapi.json`. Every endpoint has a
+`summary`, a typed return model, and a `responses` entry for each error it raises.
+
 ## Checks
 
 `python3 -I -m py_compile main.py` for syntax. Add `pytest` tests for any pure function you

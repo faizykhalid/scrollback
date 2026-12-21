@@ -50,7 +50,11 @@ cd backend && mvn spring-boot:run
 
 Open http://127.0.0.1:8080, paste an Instagram or Facebook link, and wait for the note.
 
-API docs: Swagger UI at http://127.0.0.1:8080/api/docs, raw OpenAPI at `/api/openapi`.
+API docs (Swagger UI and raw OpenAPI):
+
+- Backend: http://127.0.0.1:8080/api/docs and `/api/openapi`
+- Sidecar: http://127.0.0.1:8001/docs and `/openapi.json`. This page loads its scripts from a public
+  CDN, so it needs internet. The API itself doesn't.
 
 Phone access without opening any port: `tailscale serve --bg 8080`, then install the PWA from the
 HTTPS address Tailscale prints. On Android it appears in the share sheet. On iOS, use a Shortcut

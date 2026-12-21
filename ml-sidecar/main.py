@@ -11,9 +11,13 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-app = FastAPI(title="scrollback-sidecar")
+app = FastAPI(
+    title="scrollback sidecar API",
+    version="0.1.0",
+    description="Internal API. Only the scrollback backend should call it.",
+)
 
 WHISPER_MODEL = os.getenv("SCROLLBACK_WHISPER_MODEL", "medium")
 WHISPER_DEVICE = os.getenv("SCROLLBACK_WHISPER_DEVICE", "cuda")
@@ -22,16 +26,24 @@ COOKIES_BROWSER = os.getenv("SCROLLBACK_COOKIES_FROM_BROWSER")
 
 
 class ExtractRequest(BaseModel):
-    url: str
+    url: str = Field(examples=["https://www.instagram.com/reel/abc/"])
+
+
+class Health(BaseModel):
+    ok: bool
+    whisper_model: str
+    device: str
 
 
 class ExtractResponse(BaseModel):
     title: str | None = None
     caption: str | None = None
-    # yt-dlp's "availability": public, private, needs_auth, subscriber_only, premium_only,
-    # unlisted, or None when the site doesn't say. None must be treated as unknown downstream.
-    availability: str | None = None
-    transcript: str = ""
+    availability: str | None = Field(
+        default=None,
+        description="Who can see the post, as reported by yt-dlp: public, private, needs_auth, "
+        "subscriber_only, premium_only or unlisted. Null means unknown; treat it as private.",
+    )
+    transcript: str = Field(default="", description="One `[mm:ss] text` line per spoken segment")
 
 
 @lru_cache(maxsize=1)
@@ -81,12 +93,17 @@ def _download(url: str, workdir: Path) -> dict:
     return {"info": info, "path": path}
 
 
-@app.get("/health")
-def health() -> dict:
-    return {"ok": True, "whisper_model": WHISPER_MODEL, "device": WHISPER_DEVICE}
+@app.get("/health", summary="Check that the sidecar is running")
+def health() -> Health:
+    return Health(ok=True, whisper_model=WHISPER_MODEL, device=WHISPER_DEVICE)
 
 
-@app.post("/extract", response_model=ExtractResponse)
+@app.post(
+    "/extract",
+    summary="Download a post and transcribe its audio",
+    description="Can take minutes. The downloaded media is deleted before the response is sent.",
+    responses={502: {"description": "The post could not be downloaded"}},
+)
 def extract(req: ExtractRequest) -> ExtractResponse:
     workdir = Path(tempfile.mkdtemp(prefix="scrollback-"))
     try:
